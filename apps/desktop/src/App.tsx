@@ -6,6 +6,7 @@ import Editor from "@md/interface/components/Editor"
 import Document from "@md/interface/app/Document"
 import { ThemeProvider } from "@md/interface/providers/ThemeProvider"
 import "./App.css";
+import { listen } from '@tauri-apps/api/event';
 
 interface Config {
   theme: 'system' | 'light' | 'dark'
@@ -59,6 +60,11 @@ function App() {
     load()
   }, [])
 
+  listen('file-opened', (event) => {
+    load();
+  });
+
+
   const handleOpenDialogue = async () => {
     try {
       await invoke("open_file_dialogue");
@@ -77,14 +83,16 @@ function App() {
     }
   }
 
+  listen('file-save', () => {
+    handleSave();
+  })
+
   if (!config) return <div>Loading...</div>
 
   return (
     <ThemeProvider defaultTheme={config.theme}>
     <Layout>
       <Content>
-        <button onClick={handleOpenDialogue}>Load</button>
-        <button onClick={handleSave}>Save</button>
           <Document>
         {!isLoading && <Editor defaultContent={content} setContent={setContent} />}
           </Document>
